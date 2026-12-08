@@ -1,0 +1,11 @@
+{
+  "name": "Steam Powerkey",
+  "author": "CodeArts",
+  "flags": ["_root"],
+  "api_version": 1,
+  "publish": {
+    "tags": ["power-key", "steam", "big-picture"],
+    "description": "Short press the power key opens the Steam menu; long press opens power options.",
+    "image": ""
+  }
+}

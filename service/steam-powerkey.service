@@ -1,0 +1,13 @@
+[Unit]
+Description=Steam Powerkey input bridge
+
+[Service]
+Type=simple
+ExecStart="@PYTHON@" "@SERVICE@"
+Environment=STEAM_POWERKEY_RUNTIME=@RUNTIME@
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
