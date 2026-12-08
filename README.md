@@ -8,15 +8,15 @@ Decky plugin for Steam Big Picture that remaps the device power key:
 
 ## Compatibility
 
-This plugin is intended only for systems where the power key is **not** already handled by `gamescope-session-plus` / the OS session.
+This plugin targets custom `gamescope-session-steam` setups where no handheld power-key daemon is installed. `gamescope-session-plus` itself does not handle the power key.
 
-Not applicable to:
-- SteamOS
-- BazziteOS
-- ArmadaOS
-- Other systems where `gamescope-session-plus` already handles power-key events
+Do not install this plugin on systems that already ship a power-key handler such as `steamos-manager`, `Handheld Daemon (hhd)`, `InputPlumber`, or equivalent services:
+- SteamOS (`steamos-manager` + Valve hardware support)
+- BazziteOS (hhd / InputPlumber)
+- ArmadaOS (built-in handheld power/key service)
+- ChimeraOS, Nobara handheld editions, and other systems with hhd / InputPlumber / equivalent power-key daemons
 
-On those systems, use the native power-key behavior instead.
+Running both this plugin and such a service creates duplicate `KEY_POWER` listeners and can cause conflicts, such as a short press both suspending the device and opening the Steam menu.
 
 ## How it works
 
