@@ -1,62 +1,66 @@
 # Decky Steam Powerkey
 
-Decky plugin for Steam Big Picture that remaps the device power key:
+Decky plugin for Steam Big Picture that remaps the device power key on touchscreen handhelds and tablets lacking physical Steam/Guide buttons:
 
-- Short press: toggles the Steam menu.
-- Long press (>= 1 second): opens the power options menu.
-- After resuming from system sleep, only the wake power-key event is ignored (identified within 0.5s and suppressed until release); later presses work normally.
+* **Short press:** Toggles the Steam side menu.
+* **Long press (≥ 1s):** Opens the power options menu.
+* **Wake-from-sleep suppression:** Ignores only the initial wake power-key event (detected within 0.5s and suppressed until release) so subsequent presses work normally.
 
 ## Compatibility
 
-This plugin targets custom `gamescope-session-steam` setups where no handheld power-key daemon is installed. `gamescope-session-plus` itself does not handle the power key.
+Intended for custom `gamescope-session-steam` setups where no handheld power-key daemon is installed (`gamescope-session-plus` itself does not handle the power key).
 
-Do not install this plugin on systems that already ship a power-key handler such as `steamos-manager`, `Handheld Daemon (hhd)`, `InputPlumber`, or equivalent services:
-- SteamOS (`steamos-manager` + Valve hardware support)
-- BazziteOS (hhd / InputPlumber)
-- ArmadaOS (built-in handheld power/key service)
-- ChimeraOS, Nobara handheld editions, and other systems with hhd / InputPlumber / equivalent power-key daemons
+**Do not install** on systems that already run a power-key handler such as `steamos-manager`, `Handheld Daemon (hhd)`, or `InputPlumber`:
 
-Running both this plugin and such a service creates duplicate `KEY_POWER` listeners and can cause conflicts, such as a short press both suspending the device and opening the Steam menu.
+* SteamOS
+* BazziteOS
+* ArmadaOS
+* ChimeraOS, Nobara handheld editions, and other handheld-oriented distributions
+
+Running both creates duplicate `KEY_POWER` listeners and causes conflicts (e.g., a short press simultaneously suspending the device and opening the Steam menu).
 
 ## How it works
 
-The plugin ships a companion user-level systemd service. On plugin load, the service unit is generated from this plugin's `service/` directory and installed under the user's systemd configuration; on plugin unload it is disabled and removed automatically.
-
-The service opens a Unix socket in the plugin runtime directory and sends `menu` / `power` actions to the plugin backend. The backend forwards them to the Steam frontend with `decky.emit`; the frontend listens for `steam_powerkey_action` and performs the toggle or opens the power menu. No polling is used.
-
-The service only listens while Steam Big Picture is running. It holds a `handle-power-key` inhibitor so the power key is not handled by logind. Before toggling, the frontend queries Steam's `GetOpenSideMenu()` state so a menu opened by touch or a controller is closed by the next power-key press.
-
-Wake-from-sleep suppression detects a wall-clock/monotonic gap after `select()` returns, then suppresses only the first power-key press that arrives in the next 0.5s and waits for its release. It does not discard arbitrary key presses for a fixed multi-second window.
-
-In desktop mode the service stays idle and the power key keeps its normal system behavior.
+* **Managed user service:** On plugin load, a companion systemd user unit is generated from `service/` and enabled automatically; on unload, it is disabled and removed.
+* **Event-driven IPC:** The service sends `menu` / `power` events over a Unix socket in the plugin runtime directory to the backend, which forwards them to the Steam frontend via `decky.emit` (`steam_powerkey_action`).
+* **Session-aware inhibition:** While Steam Big Picture is active, the service holds a `handle-power-key` inhibitor so `logind` does not intercept the key, and syncs with Steam's current menu state before toggling. In desktop mode, the service stays idle and preserves normal system power-key behavior.
+* **Smart wake filtering:** Detects a wall-clock vs. monotonic clock jump after `select()` returns, then suppresses only the first power-key press within the next 0.5s until its release—avoiding arbitrary multi-second input lockouts.
 
 ## Requirements
 
-- Decky Loader v3
-- The Decky user must be in the `input` group
-- `/usr/bin/python3`, `systemctl` and `systemd-inhibit` on the system
+* Decky Loader v3
+* Decky user added to the `input` group
+* `/usr/bin/python3`, `systemctl`, and `systemd-inhibit`
 
 ## Install
 
-Install the plugin zip through Decky Loader, or place the unpacked directory under:
+Install the plugin zip via Decky Loader, or extract the directory to:
 
-```
+```bash
 ~/homebrew/plugins/steam-powerkey
+
 ```
 
-Then reload plugins in Decky (or restart Steam). The companion service is installed automatically.
+Reload plugins in Decky (or restart Steam) to automatically install and start the companion service.
 
 ## Uninstall
 
-Uninstall through Decky Loader so the plugin's unload hook runs and removes the companion service. Removing the plugin directory directly does not run the unload hook.
+Uninstall via Decky Loader so the unload hook disables and removes the companion service cleanly. If you removed the plugin directory manually, clean up the residual service with:
 
-## Test / logs
+```bash
+systemctl --user disable --now steam-powerkey.service
+rm -f ~/.config/systemd/user/steam-powerkey.service
 
 ```
+
+## Test / Logs
+
+```bash
 python3 ~/homebrew/plugins/steam-powerkey/service/steam-powerkey.py --test-menu
 python3 ~/homebrew/plugins/steam-powerkey/service/steam-powerkey.py --test-power
 journalctl --user -u steam-powerkey.service
 journalctl -u plugin_loader.service
+
 ```
 
 ## License
