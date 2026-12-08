@@ -6,6 +6,18 @@ Decky plugin for Steam Big Picture that remaps the device power key:
 - Long press (>= 1 second): opens the power options menu.
 - After resuming from system sleep, only the wake power-key event is ignored (identified within 0.5s and suppressed until release); later presses work normally.
 
+## Compatibility
+
+This plugin is intended only for systems where the power key is **not** already handled by `gamescope-session-plus` / the OS session.
+
+Not applicable to:
+- SteamOS
+- BazziteOS
+- ArmadaOS
+- Other systems where `gamescope-session-plus` already handles power-key events
+
+On those systems, use the native power-key behavior instead.
+
 ## How it works
 
 The plugin ships a companion user-level systemd service. On plugin load, the service unit is generated from this plugin's `service/` directory and installed under the user's systemd configuration; on plugin unload it is disabled and removed automatically.
