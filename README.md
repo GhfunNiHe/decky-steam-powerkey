@@ -2,7 +2,7 @@
 
 Decky plugin for Steam Big Picture that remaps the device power key:
 
-- Short press: toggles the Steam menu (open if closed, close if open).
+- Short press: toggles the Steam menu.
 - Long press (>= 1 second): opens the power options menu.
 - After resuming from system sleep, only the wake power-key event is ignored (identified within 0.5s and suppressed until release); later presses work normally.
 
