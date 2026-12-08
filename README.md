@@ -1,4 +1,4 @@
-# Steam Powerkey
+# Decky Steam Powerkey
 
 Decky plugin for Steam Big Picture that remaps the device power key:
 

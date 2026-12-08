@@ -1,5 +1,5 @@
 {
-  "name": "steam-powerkey",
+  "name": "decky-steam-powerkey",
   "version": "1.0.4",
   "description": "Decky plugin for Steam Big Picture: the power key toggles the Steam menu on short press and opens power options on long press.",
   "keywords": ["decky", "plugin", "steam", "power-key", "big-picture"],
